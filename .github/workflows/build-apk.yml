@@ -34,9 +34,7 @@ jobs:
 
       - name: Install Android SDK packages
         run: |
-          sdkmanager --install \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -47,21 +45,17 @@ jobs:
         shell: bash
         run: |
           set -e
-
-          ZIP_PATH="$(find "$GITHUB_WORKSPACE" -type f \
-            -iname 'ProPlayer-Updated-Source.zip' \
-            -print -quit)"
+          ZIP_PATH="$(find "$GITHUB_WORKSPACE" -type f -iname 'ProPlayer-Updated-Source.zip' -print -quit)"
 
           if [ -z "$ZIP_PATH" ]; then
-            echo "ERROR: ProPlayer source ZIP not found."
+            echo "ERROR: Source ZIP not found."
             exit 1
           fi
 
           mkdir -p "$RUNNER_TEMP/proplayer-source"
           unzip -q "$ZIP_PATH" -d "$RUNNER_TEMP/proplayer-source"
 
-          echo "Extracted source:"
-          find "$RUNNER_TEMP/proplayer-source" -maxdepth 4 -type f
+          echo "ZIP extracted successfully."
 
       - name: Locate Android project
         shell: bash
@@ -79,19 +73,18 @@ jobs:
             done)"
 
           if [ -z "$PROJECT_DIR" ]; then
-            echo "ERROR: Android project folder not found."
-            echo "ZIP must contain an Android Gradle project."
+            echo "ERROR: Android Gradle project not found inside ZIP."
+            find "$RUNNER_TEMP/proplayer-source" -maxdepth 5 -type f
             exit 1
           fi
 
-          echo "Project found at: $PROJECT_DIR"
+          echo "Found project: $PROJECT_DIR"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Build Debug APK
         shell: bash
         run: |
           set -e
-
           cd "$PROJECT_DIR"
 
           if [ -f "./gradlew" ]; then
@@ -105,7 +98,6 @@ jobs:
         shell: bash
         run: |
           set -e
-
           mkdir -p "$RUNNER_TEMP/proplayer-apk"
 
           find "$PROJECT_DIR" -type f -name '*.apk' \
@@ -113,7 +105,7 @@ jobs:
             -exec cp {} "$RUNNER_TEMP/proplayer-apk/" \;
 
           if [ -z "$(ls -A "$RUNNER_TEMP/proplayer-apk")" ]; then
-            echo "ERROR: No APK was generated."
+            echo "ERROR: APK not generated."
             exit 1
           fi
 
