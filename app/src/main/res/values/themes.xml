@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.ProPlayer" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#0E1511</item>
+        <item name="android:navigationBarColor">#121B16</item>
+    </style>
+</resources>
